@@ -1,5 +1,4 @@
 from django.contrib.auth import authenticate
-from django.db.models.expressions import result
 from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework_simplejwt.tokens import RefreshToken
@@ -18,7 +17,7 @@ class LoginView(APIView):
                 })
             user = authenticate(username=username, password=password)
             if user:
-                user_profile = UserProfile.objects.get(username=username)
+                user_profile = UserProfile.objects.get(user=user)
                 refresh = RefreshToken.for_user(user)
                 response = Response({
                     'result' : 'success',
@@ -26,7 +25,7 @@ class LoginView(APIView):
                     'user_id':user.id,
                     'username':user.username,
                     'photo':user_profile.photo.url,
-                    'profile':user_profile.username,
+                    'profile':user_profile.profile,
                 })
                 response.set_cookie(
                     key='refresh_token',

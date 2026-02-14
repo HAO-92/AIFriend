@@ -29,7 +29,7 @@ class RegisterView(APIView):
                 'user_id': user.id,
                 'username': user.username,
                 'photo': user_profile.photo.url,
-                'profile': user_profile.username,
+                'profile': user_profile.profile,
             })
             response.set_cookie(
                 key='refresh_token',
@@ -41,6 +41,8 @@ class RegisterView(APIView):
             )
             return response
         except:
+            import traceback
+            print(traceback.print_exc())
             return Response({
                 'result':'系统异常请重试。'
             })
