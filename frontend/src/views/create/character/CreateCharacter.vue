@@ -5,7 +5,7 @@ import Profile from "@/views/create/character/components/Profile.vue";
 import BackgroundImage from "@/views/create/character/components/BackgroundImage.vue";
 import {ref, useTemplateRef} from "vue";
 import {base64ToFile} from "@/js/utils/base64_to_file.js";
-import {useRouter} from "vue-router";
+import { useRouter} from "vue-router";
 import {useUserStore} from "@/stores/user.js";
 import api from "@/js/http/api.js";
 
@@ -54,7 +54,6 @@ async function handleCreate(){
         errorMassage.value =data.result
       }
     }catch (err){
-      console.log(err)
     }
   }
 }
