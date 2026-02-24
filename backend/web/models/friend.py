@@ -13,4 +13,4 @@ class Friend(models.Model):
     update_time = models.DateTimeField(default=now)
 
     def __str__(self):
-        return f'{self.character.name} - {self.me.user.username} - {localtime().strftime('%d-%m-%Y %H:%M:%S')}'
+        return f'{self.character.name} - {self.me.user.username} - {localtime(self.creat_time).strftime('%d-%m-%Y %H:%M:%S')}'
