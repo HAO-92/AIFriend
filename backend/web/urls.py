@@ -34,7 +34,7 @@ urlpatterns = [
     path('api/friend/get_or_create/', GetOrCreateFriendView.as_view()),
     path('api/friend/remove/',RemoveFriendView.as_view()),
     path('api/friend/get_list/', GetListFriendView.as_view()),
-    path('api/message/chat/',MessageChatView.as_view()),
+    path('api/friend/message/chat/',MessageChatView.as_view()),
     path('', index),
     re_path(r'^(?!media/|static/|assets/).*$', index),
 ]
