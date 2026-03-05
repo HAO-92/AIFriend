@@ -7,7 +7,7 @@ from rest_framework.views import APIView
 from rest_framework.response import Response
 from rest_framework.permissions import IsAuthenticated
 
-from web.models.friend import Friend
+from web.models.friend import Friend, Message
 from web.views.friend.message.chat.graph import ChatGraph
 
 
@@ -17,6 +17,7 @@ class SSERenderer(BaseRenderer):
     def render(self, data, accepted_media_type=None, renderer_context=None):
         return data
 
+
 class MessageChatView(APIView):
     permission_classes = [IsAuthenticated]
     renderer_classes = [SSERenderer]
@@ -25,31 +26,47 @@ class MessageChatView(APIView):
         message = request.data['message'].strip()
         if not message:
             return Response({
-                'result': '消息不能为空',
+                'result': '消息不能为空'
             })
-        friend = Friend.objects.filter(pk=friend_id,me__user=request.user)
-        if not friend.exists():
+        friends = Friend.objects.filter(pk=friend_id, me__user=request.user)
+        if not friends.exists():
             return Response({
-                'result': '好友不存在',
+                'result': '好友不存在'
             })
-        friend = friend.first()
-        app = ChatGraph.create_graph()
+        friend = friends.first()
+        app = ChatGraph.create_app()
 
         inputs = {
-            'messages': [HumanMessage(message)],
+            'messages': [HumanMessage(message)]
         }
 
         def event_stream():
+            full_output = ''
             full_usage = {}
             for msg, metadata in app.stream(inputs, stream_mode="messages"):
                 if isinstance(msg, BaseMessageChunk):
                     if msg.content:
-                        yield f"data: {json.dumps({'content': msg.content}, ensure_ascii=False)}\n\n"
+                        full_output += msg.content
+                        yield f'data: {json.dumps({'content': msg.content}, ensure_ascii=False)}\n\n'
                     if hasattr(msg, 'usage_metadata') and msg.usage_metadata:
                         full_usage = msg.usage_metadata
-            yield "data: [DONE]\n\n"
-            print(full_usage)
+            yield 'data: [DONE]\n\n'
+            input_tokens = full_usage.get('input_tokens', 0)
+            output_tokens = full_usage.get('output_tokens', 0)
+            total_tokens = full_usage.get('total_tokens', 0)
+            Message.objects.create(
+                friend=friend,
+                user_message=message[:500],
+                input=json.dumps(
+                    [m.model_dump() for m in inputs['messages']],
+                    ensure_ascii=False,
+                )[:10000],
+                output=full_output[:500],
+                input_tokens=input_tokens,
+                output_tokens=output_tokens,
+                total_tokens=total_tokens,
+            )
 
-        response = StreamingHttpResponse(event_stream(), content_type="text/event-stream")
+        response = StreamingHttpResponse(event_stream(), content_type='text/event-stream')
         response['Cache-Control'] = 'no-cache'
         return response

@@ -21,7 +21,7 @@ class Migration(migrations.Migration):
             name='Message',
             fields=[
                 ('id', models.BigAutoField(auto_created=True, primary_key=True, serialize=False, verbose_name='ID')),
-                ('user_massage', models.TextField(max_length=500)),
+                ('user_message', models.TextField(max_length=500)),
                 ('input', models.TextField(max_length=500)),
                 ('output', models.TextField(max_length=500)),
                 ('input_tokens', models.IntegerField(default=0)),

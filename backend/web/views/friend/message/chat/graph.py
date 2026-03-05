@@ -9,7 +9,7 @@ from langgraph.graph import add_messages, StateGraph
 
 class ChatGraph:
     @staticmethod
-    def create_graph():
+    def create_app():
         llm = ChatOpenAI(
             model='deepseek-v3.2',
             openai_api_key=os.getenv('API_KEY'),

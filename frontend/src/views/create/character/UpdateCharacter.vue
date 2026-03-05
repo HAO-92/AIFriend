@@ -34,7 +34,7 @@ const photoRef = useTemplateRef('photo-ref')
 const nameRef = useTemplateRef('name-ref')
 const profileRef = useTemplateRef('profile-ref')
 const backgroundImageRef = useTemplateRef('background-image-ref')
-const errorMassage = ref('')
+const errorMessage = ref('')
 
 async function handleUpdate(){
   const photo = photoRef.value.myPhoto
@@ -42,15 +42,15 @@ async function handleUpdate(){
   const profile = profileRef.value.myProfile?.trim()
   const backgroundImage = backgroundImageRef.value.myBackgroundImage
 
-  errorMassage.value = ''
+  errorMessage.value = ''
   if(!photo){
-    errorMassage.value = '头像不能为空'
+    errorMessage.value = '头像不能为空'
   }else if(!name){
-    errorMassage.value  = '名字不能为空'
+    errorMessage.value  = '名字不能为空'
   }else if(!profile){
-    errorMassage.value = '角色介绍不能为空'
+    errorMessage.value = '角色介绍不能为空'
   }else if(!backgroundImage){
-    errorMassage.value = '聊天背景不能为空'
+    errorMessage.value = '聊天背景不能为空'
   }else{
     const formData = new FormData()
     formData.append('character_id',characterId)
@@ -76,7 +76,7 @@ async function handleUpdate(){
           }
         })
       }else {
-        errorMassage.value =data.result
+        errorMessage.value =data.result
       }
     }catch (err){
     }
@@ -94,7 +94,7 @@ async function handleUpdate(){
         <Profile ref="profile-ref" :profile="character.profile"/>
         <BackgroundImage ref="background-image-ref" :backgroundImage="background_image"/>
 
-        <p v-if="errorMassage" class="text-sm text-red-500">{{errorMassage}}</p>
+        <p v-if="errorMessage" class="text-sm text-red-500">{{errorMessage}}</p>
 
         <div class="flex justify-center">
           <button @click="handleUpdate" class="btn btn-neutral w-60 mt-2">更新</button>

@@ -17,8 +17,8 @@ class Friend(models.Model):
 
 class Message(models.Model):
     friend = models.ForeignKey(Friend, on_delete=models.CASCADE)
-    user_massage = models.TextField(max_length=500)
-    input = models.TextField(max_length=500)
+    user_message = models.TextField(max_length=500)
+    input = models.TextField(max_length=10000)
     output = models.TextField(max_length=500)
     input_tokens = models.IntegerField(default=0)
     output_tokens = models.IntegerField(default=0)
@@ -26,4 +26,4 @@ class Message(models.Model):
     creat_time = models.DateTimeField(default=now)
 
     def __str__(self):
-        return f'{self.friend.character.name} - {self.friend.me.user.username} - {self.user_massage[:50]} - {localtime(self.creat_time).strftime('%d-%m-%Y %H:%M:%S')}'
+        return f'{self.friend.character.name} - {self.friend.me.user.username} - {self.user_message[:50]} - {localtime(self.creat_time).strftime('%d-%m-%Y %H:%M:%S')}'
