@@ -24,7 +24,7 @@ class GetHistoryView(APIView):
                     'output':m.output,
                 })
             return Response({
-                'results':'success',
+                'result':'success',
                 'messages':messages,
             })
         except:

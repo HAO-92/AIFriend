@@ -23,7 +23,7 @@ async function loadMore(){
   if(isLoading||!hasMessage)return
   isLoading=true
 
-  let newMessage = []
+  let newMessages = []
   try{
     const res = await api.get('/api/friend/message/get_history/',{
       params:{
@@ -33,18 +33,18 @@ async function loadMore(){
     })
     const data = res.data
     if(data.result === 'success'){
-      newMessage = data.message
+      newMessages = data.messages
     }
   }catch (err){
   }finally {
     isLoading = false
-    if (newMessage.length === 0){
+    if (newMessages.length === 0){
       hasMessage=false
     }else {
       const oldHeight = scrollRef.value.scrollHeight
       const oldTop = scrollRef.value.scrollTop
 
-      for(const m of newMessage){
+      for(const m of newMessages){
         emit('pushFrontMessage',{
           role:'ai',
           content:m.output,
