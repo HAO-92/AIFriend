@@ -92,7 +92,7 @@ async function handleUpdate(){
         <Photo ref="photo-ref" :photo="character.photo"/>
         <Name ref="name-ref" :name="character.name"/>
         <Profile ref="profile-ref" :profile="character.profile"/>
-        <BackgroundImage ref="background-image-ref" :backgroundImage="background_image"/>
+        <BackgroundImage ref="background-image-ref" :backgroundImage="character.background_image"/>
 
         <p v-if="errorMessage" class="text-sm text-red-500">{{errorMessage}}</p>
 
