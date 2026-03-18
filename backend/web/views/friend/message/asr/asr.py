@@ -3,7 +3,6 @@ import json
 import os
 import uuid
 
-import aiohttp
 import websockets
 from rest_framework.views import APIView
 from rest_framework.response import Response
@@ -46,8 +45,8 @@ class ASRView(APIView):
         async for msg in ws:
             data = json.loads(msg)
             event = data['header']['event']
-            if event == 'finish-task':
-                output = data['payload']['input']
+            if event == 'result-generated':
+                output = data['payload']['output']
                 if output.get('transcription',None) and output['transcription']['sentence_end']:
                     text+=output['transcription']['text']
             elif event in ['task-finished','task-failed']:
@@ -57,9 +56,9 @@ class ASRView(APIView):
     async def run_asr_tasks(self, pcm_data):
         task_id = uuid.uuid4().hex
         api_key = os.getenv('API_KEY')
-        wss_url = os.getenv('WS_URL')
+        wss_url = os.getenv('WSS_URL')
         headers = {
-            'Authorization': f'Bearer {api_key}'
+            "Authorization": f"Bearer {api_key}"
         }
         async with websockets.connect(wss_url, additional_headers=headers) as ws:
             await ws.send(json.dumps({
@@ -73,7 +72,7 @@ class ASRView(APIView):
                     "parameters": {
                         "sample_rate": 16000,
                         "format": "pcm",
-                        "translation_target_languages": True
+                        "transcription_enabled": True,
                     },
                     "input": {},
                     "task": "asr",
@@ -82,7 +81,7 @@ class ASRView(APIView):
                 }
             }))
             async for msg in ws:
-                if json.loads(msg)['header']['event'] == 'task_started':
+                if json.loads(msg)['header']['event'] == 'task-started':
                     break
             _, test = await asyncio.gather(
                 self.asr_sender(pcm_data, ws, task_id),
